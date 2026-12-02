@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Meeting Demo Cue — Adriana (Dec 2026)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #ffffff;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --action-bg: #1e3a5f;
+      --action-text: #7dd3fc;
+      --warn: #fbbf24;
+      --green: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      max-width: 680px;
+      margin: 0 auto 8px;
+    }
+    .tab-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 680px;
+      margin: 0 auto;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .pill-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--text);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .prep-box {
+      background: #172554;
+      border: 1px solid #1d4ed8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+    }
+    .prep-box code {
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #93c5fd;
+      font-family: Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      transition: opacity 0.2s;
+    }
+    .step.done { opacity: 0.45; }
+    .step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .step-num {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .check-label input { width: 18px; height: 18px; accent-color: var(--green); }
+    .action {
+      background: var(--action-bg);
+      color: var(--action-text);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .en {
+      font-size: 1.04rem;
+      font-weight: 500;
+      color: #ffffff;
+      margin: 0 0 8px;
+      line-height: 1.55;
+    }
+    .zh {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0;
+      border-top: 1px dashed var(--border);
+      padding-top: 7px;
+    }
+    body.en-only .zh { display: none; }
+
+    .mini-input {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+    .mini-input .tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+
+    h3.sec-title {
+      font-size: 0.96rem;
+      color: var(--accent);
+      margin: 22px 0 10px;
+    }
+    details.qa {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+    }
+    details.qa summary {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    details.qa p {
+      margin: 8px 0 0;
+      font-size: 0.9rem;
+      color: #bae6fd;
+    }
+
+    /* Clean light view for showing Adriana directly */
+    .doc-sheet {
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 14px;
+      padding: 20px 18px;
+      line-height: 1.6;
+    }
+    .doc-sheet h1 {
+      margin: 0 0 4px;
+      font-size: 1.2rem;
+      color: #0f172a;
+    }
+    .doc-sheet .meta {
+      font-size: 0.84rem;
+      color: #64748b;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .doc-sheet h2 {
+      font-size: 0.98rem;
+      color: #1d4ed8;
+      margin: 16px 0 6px;
+    }
+    .doc-sheet ul, .doc-sheet ol {
+      margin: 0 0 10px;
+      padding-left: 20px;
+      font-size: 0.92rem;
+    }
+    .doc-sheet li { margin-bottom: 6px; }
+    .q-box {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+    .q-box ol { margin: 6px 0 0; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tabs">
+    <button class="tab-btn active" id="btnCue" onclick="switchTab('cue')">📱 我的提词卡</button>
+    <button class="tab-btn" id="btnDoc" onclick="switchTab('doc')">📄 给导师看（纯英文）</button>
+  </div>
+  <div class="subbar" id="cueTools">
+    <span id="stepCount">已完成 0 / 6 步</span>
+    <div>
+      <button class="pill-btn" id="langBtn" onclick="toggleZh()">隐藏中文</button>
+      <button class="pill-btn" onclick="resetChecks()">重置勾选</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- TAB 1: CUE CARDS -->
+  <div id="panelCue" class="panel active">
+    <div class="prep-box">
+      <strong>进门前 30 秒电脑准备：</strong><br>
+      1. <code>cd "D:/learning/NCI/Final Project/app"</code><br>
+      2. <code>python seed_demo.py</code>（重置干净数据）<br>
+      3. <code>uvicorn main:app --reload</code> → 开 <code>http://127.0.0.1:8000</code>
+    </div>
+
+    <div class="step" data-id="s1">
+      <div class="step-head">
+        <span class="step-num">STEP 1 · 开场总览（~25 秒）</span>
+        <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
+      </div>
+      <div class="action">👆 动作：停在默认主页，手指 28 天曲线</div>
+      <p class="en">Hi Adriana, I want to show you my working prototype today. It connects food logging, training load, dynamic nutrient targets, and intake deviation end to end. To show the trend clearly, I seeded a 6-week basketball cycle in SQLite. On the chart, blue is actual intake, green is my dynamic target, and the grey dashed line is a traditional fixed target.</p>
+      <p class="zh">嗨 Adriana，今天我想给你演示已经跑通的原型。它把饮食记录、训练负荷、动态营养目标和摄入偏差整条链路串起来了。我在 SQLite 里灌了 6 周篮球周期数据。蓝线是实际摄入，绿线是动态目标，灰虚线是传统固定目标。</p>
+    </div>
+
+    <div class="step" data-id="s2">
+      <div class="step-head">
+        <span class="step-num">STEP 2 · 正常周（~15 秒）</span>
+        <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
+      </div>
+      <div class="action">👆 动作：点击右上角 Normal (Nov 14)</div>
+      <p class="en">First, on a normal training week like November 14th, the 7-day to 28-day load ratio is 1.0. Here, energy, protein, and carbs are all on target.</p>
+      <p class="zh">首先，在 11 月 14 号这样的正常周，7 天对 28 天负荷比是 1.0，热量、蛋白和碳水全部达标。</p>
+    </div>
+
+    <div class="step" data-id="s3">
+      <div class="step-head">
+        <span class="step-num">STEP 3 · 高负荷「假绿灯」（~30 秒 · 核心高潮）</span>
+        <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
+      </div>
+      <div class="action">👆 动作：点击 Heavy / False Green (Nov 21)，手指黄色条 + 图上红点</div>
+      <p class="en">Now if I switch to a heavy tournament week on November 21st, the ratio jumps to 1.67. A traditional app with a fixed target of 125 grams of protein still shows green. But my dynamic target moves up to 156 grams and flags a 17.9% protein shortfall. That is the "false green" problem my project focuses on.</p>
+      <p class="zh">切到 11 月 21 号的高负荷比赛周，负荷比跳到 1.67。传统应用按固定 125g 蛋白还是绿灯，但我的动态目标升到 156g，直接抓出 17.9% 的蛋白缺口——这就是我项目的核心「假绿灯」问题。</p>
+    </div>
+
+    <div class="step" data-id="s4">
+      <div class="step-head">
+        <span class="step-num">STEP 4 · 减量周（~20 秒）</span>
+        <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
+      </div>
+      <div class="action">👆 动作：点击 Deload (Nov 28)，手指蛋白与碳水卡片</div>
+      <p class="en">On a deload week like November 28th, the ratio drops to 0.44. Carbs drop down to 234 grams, but protein stays at 125 grams intentionally, because athletes still need baseline protein for recovery.</p>
+      <p class="zh">减量周 11 月 28 号负荷比降到 0.44。碳水降到 234g，但蛋白刻意保持 125g 不降，因为身体仍在恢复。</p>
+    </div>
+
+    <div class="step" data-id="s5">
+      <div class="step-head">
+        <span class="step-num">STEP 5 · 现场敲 3 条实时输入（~45 秒）</span>
+        <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
+      </div>
+
+      <div class="mini-input">
+        <div class="tag">A · 左侧输 200g chicken breast → Add Food</div>
+        <p class="en">Let me log a food entry live. Typing "200g chicken breast" parses the weight, resolves it through the alias table with an 88% confidence score, and updates the deviation right away.</p>
+        <p class="zh">现场录一条饮食：自动提克数、别名表匹配并给 88% 置信度，立刻重算偏差。</p>
+      </div>
+
+      <div class="mini-input">
+        <div class="tag">B · 左侧输 bubble tea → Add Food</div>
+        <p class="en">If I enter something not in the database, like "bubble tea", it does not fake zero protein. It marks it as unresolved at 0% confidence so the user knows to check it.</p>
+        <p class="zh">库里没有的词不会造假成 0 蛋白，而是标 unresolved（0% 置信度）提醒用户核对。</p>
+      </div>
+
+      <div class="mini-input">
+        <div class="tag">C · 右侧输 60 分钟 + RPE 8 → Add Session</div>
+        <p class="en">For training, I use session-RPE—duration times exertion—so it works for basketball or running, not just gym weights. Adding 60 minutes at RPE 8 recalculates the load and targets immediately.</p>
+        <p class="zh">训练用 session-RPE，篮球跑步通用；加一条 60 分钟 RPE 8，负荷和目标立刻重算。</p>
+      </div>
+    </div>
+
+    <div class="step" data-id="s6">
+      <div class="step-head">
+        <span class="step-num">STEP 6 · 收尾问 3 个确认问题（~40 秒）</span>
+        <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
+      </div>
+      <div class="action">👆 动作：切到顶部「📄 给导师看」Tab，把屏幕转向 Adriana</div>
+      <p class="en">Before I finalise the December 11th report and Proposal appendix, could I quickly confirm three things? First, does this revised 5-objective scope, 6th non-strength experiment, and two-phase architecture look good? Second, which sections of the partial Technical Report should I prioritise most for December 11th? Third, did you receive my final Ethics Declaration from November 25th, and is everything fine on Ethics?</p>
+      <p class="zh">在定稿 12 月 11 日报告和 Proposal 附录前，快速确认三件事：① 5 条目标 + 第 6 组实验 + 两阶段架构是否合适？② 中期报告优先写实哪几节？③ 11 月 25 日的 Ethics 声明是否收到且无问题？</p>
+    </div>
+
+    <h3 class="sec-title">🛟 突发追问救场速查（点开看 1 句英文短答）</h3>
+
+    <details class="qa">
+      <summary>Q: Where do 0.8 / 1.3, protein/carbs, and ±10% come from?</summary>
+      <p>0.8 and 1.3 are standard ACWR boundaries (Gabbett 2016). Protein (1.6–2.0 g/kg) follows ISSN (Jäger 2017) and carbs (3/5/6 g/kg) use Thomas (2016) lower bounds. The ±10% energy factor and ±10% deviation tolerance are my own configurable design parameters.</p>
+    </details>
+
+    <details class="qa">
+      <summary>Q: Why SQLite &amp; Jinja2 now if Semester 2 uses PostgreSQL &amp; React?</summary>
+      <p>It is a deliberate two-phase plan: SQLite and a lightweight UI let me prove the end-to-end calculation pipeline safely before Dec 11th. Because FastAPI already exposes clean REST JSON endpoints, I can migrate to PostgreSQL and React in Semester 2 without rewriting core logic.</p>
+    </details>
+
+    <details class="qa">
+      <summary>Q: Why not use an LLM to parse food text?</summary>
+      <p>My survey of open-source trackers (like krig1) showed LLM parsers are non-deterministic and give no per-record confidence. A rule-based resolver is deterministic, testable against reference data, and honest when an entry is unresolved.</p>
+    </details>
+
+    <details class="qa">
+      <summary>Q: Why no user study with real athletes?</summary>
+      <p>Recruiting human participants would require a full Ethics Application rather than the Ethics Declaration. I evaluate the software offline using public datasets (USDA, Open Food Facts, NHANES) across six quantitative experiments, without clinical claims.</p>
+    </details>
+
+    <details class="qa">
+      <summary>Q: Why not mix TRIMP and session-RPE in one sum?</summary>
+      <p>They are on different scales—session-RPE is in the hundreds while TRIMP is much smaller. Mixing them distorts the ratio, so load.py keeps them as separate whitelisted metrics.</p>
+    </details>
+  </div>
+
+  <!-- TAB 2: CLEAN ENGLISH DOC FOR ADRIANA -->
+  <div id="panelDoc" class="panel">
+    <div class="doc-sheet">
+      <h1>FYP Progress &amp; Proposal Revision Outline</h1>
+      <div class="meta">
+        <strong>Project:</strong> Training-Load-Driven Nutrient Requirements and Intake Deviation<br>
+        <strong>Student:</strong> Sijia Chen · BSc (Hons) in Computing (Software Development)
+      </div>
+
+      <h2>1. Completed for Mid-Point Prototype (Before 11 Dec)</h2>
+      <ul>
+        <li><strong>End-to-end domain core working:</strong> SQLite schema (7 tables), deterministic food resolver with confidence scores, session-RPE &amp; TRIMP load windows, 3-tier dynamic targets, and intake deviation analysis.</li>
+        <li><strong>Interactive local web prototype:</strong> FastAPI with standard REST JSON endpoints and a Chart.js 28-day dashboard (6-week basketball cycle showing normal, heavy/false-green, and deload phases).</li>
+        <li><strong>Research &amp; competitor review complete:</strong> 17 GitHub repositories surveyed plus live testing of <em>lyftr</em> and comparison with <em>openCalory</em>.</li>
+      </ul>
+
+      <h2>2. Planned Revisions for Proposal Appendix (10%, Due 11 Dec)</h2>
+      <ul>
+        <li><strong>Section 1.0 (5 Specific Objectives):</strong>
+          <ol>
+            <li>Curated food database (40k–60k USDA Foundation/SR Legacy + IE/UK Open Food Facts) and 3-tier free-text resolution with low-confidence Top-3 candidate confirmation writing back to aliases.</li>
+            <li>Cross-sport training-load quantification (session-RPE, TRIMP, Rolling vs EWMA ACWR) plus 800-exercise strength reference catalogue.</li>
+            <li>Data-driven dynamic requirement rule table (profile, load ratio, session type, goal).</li>
+            <li>Per-nutrient deviation, meal attribution, rule-based adjustment suggestions, and fixed-vs-dynamic comparison.</li>
+            <li>Secure multi-user web app (password hashing, user_id isolation, profile/CSV tools, one-click 28-day Demo mode) and offline evaluation.</li>
+          </ol>
+        </li>
+        <li><strong>Section 4.0 &amp; 5.0 (Two-Phase Architecture):</strong> Keep SQLite + lightweight UI (with REST JSON API) through 11 Dec to protect the mid-point deadline; migrate to PostgreSQL, React + Vite, authentication, and cloud deployment in Semester 2.</li>
+        <li><strong>Section 8.0 (Testing):</strong> Add a 6th experiment for non-strength training loads (28-day basketball/running cycle + Rolling vs EWMA comparison) and before/after resolver refinement metrics (pytest + GitHub Actions CI in Sem 2).</li>
+        <li><strong>Cleanup:</strong> Standardise terminology to <em>resolve/resolution</em>, align Section 7.0 schedule to actual progress, and remove unused references (McCubbin 2025).</li>
+      </ul>
+
+      <div class="q-box">
+        <strong>3 Quick Questions for Today</strong>
+        <ol>
+          <li>Are you happy with the revised 5 objectives, the 6th experiment, and the two-phase architecture for the 11 Dec Proposal appendix?</li>
+          <li>For the partial Technical Report due on 11 Dec, which sections should I prioritise most?</li>
+          <li>Could you confirm you received my final Ethics Declaration (25 Nov) and that no further Ethics action is needed?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(tab) {
+    document.getElementById("panelCue").classList.toggle("active", tab === "cue");
+    document.getElementById("panelDoc").classList.toggle("active", tab === "doc");
+    document.getElementById("btnCue").classList.toggle("active", tab === "cue");
+    document.getElementById("btnDoc").classList.toggle("active", tab === "doc");
+    document.getElementById("cueTools").style.display = tab === "cue" ? "flex" : "none";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function toggleZh() {
+    const enOnly = document.body.classList.toggle("en-only");
+    document.getElementById("langBtn").textContent = enOnly ? "显示中文" : "隐藏中文";
+  }
+
+  function updateCount() {
+    const boxes = document.querySelectorAll('.step input[type="checkbox"]');
+    let done = 0;
+    boxes.forEach(b => { if (b.checked) done++; });
+    document.getElementById("stepCount").textContent = `已完成 ${done} / ${boxes.length} 步`;
+  }
+
+  function markStep(cb) {
+    const card = cb.closest(".step");
+    card.classList.toggle("done", cb.checked);
+    localStorage.setItem("cue_" + card.dataset.id, cb.checked ? "1" : "0");
+    updateCount();
+  }
+
+  function resetChecks() {
+    document.querySelectorAll(".step").forEach(card => {
+      card.classList.remove("done");
+      card.querySelector('input[type="checkbox"]').checked = false;
+      localStorage.removeItem("cue_" + card.dataset.id);
+    });
+    updateCount();
+  }
+
+  document.querySelectorAll(".step").forEach(card => {
+    if (localStorage.getItem("cue_" + card.dataset.id) === "1") {
+      card.classList.add("done");
+      card.querySelector('input[type="checkbox"]').checked = true;
+    }
+  });
+  updateCount();
+</script>
+</body>
+</html>
