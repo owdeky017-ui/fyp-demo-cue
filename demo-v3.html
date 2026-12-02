@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>FYP Prototype Walkthrough — v3</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --subtext: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --action-bg: #eef2ff;
+      --screen-bg: #f0fdf4;
+      --screen-border: #86efac;
+      --screen-text: #166534;
+      --green: #15803d;
+      --amber-bg: #fffbeb;
+      --amber-text: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 52px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      max-width: 720px;
+      margin: 0 auto 8px;
+    }
+    .tab-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 720px;
+      margin: 0 auto;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .pill-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .prep-box {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      color: #1e3a8a;
+    }
+    .prep-box code, .card code, .doc-sheet code {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #1d4ed8;
+      font-family: Consolas, monospace;
+      font-size: 0.82em;
+    }
+    .prep-box code { background: #ffffff; border-color: #bfdbfe; }
+
+    .pipe-box, .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .card ul, .card ol {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.9rem;
+      color: var(--subtext);
+    }
+    .card li { margin-bottom: 6px; }
+
+    .pipe-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .pipe-node {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-family: Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: opacity 0.2s;
+    }
+    .step.done { opacity: 0.45; }
+    .step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .step-num {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .check-label input { width: 18px; height: 18px; accent-color: var(--green); }
+
+    .action {
+      background: var(--action-bg);
+      border-left: 3px solid var(--accent);
+      color: #1e293b;
+      padding: 8px 11px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .screen {
+      background: var(--screen-bg);
+      border: 1px solid var(--screen-border);
+      color: var(--screen-text);
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+    }
+    .en {
+      font-size: 1.02rem;
+      font-weight: 500;
+      color: #0f172a;
+      margin: 0 0 8px;
+      line-height: 1.6;
+    }
+    .zh {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0;
+      border-top: 1px dashed var(--border);
+      padding-top: 7px;
+    }
+    body.en-only .zh { display: none; }
+
+    .sub-demo {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-top: 10px;
+    }
+    .sub-demo .tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--amber-text);
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .layer-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      font-size: 0.88rem;
+    }
+    .layer-box strong { color: #0f172a; display: block; margin-bottom: 4px; }
+    .badge-done {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+    .badge-next {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+    .note-amber {
+      background: var(--amber-bg);
+      border-left: 4px solid #f59e0b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #78350f;
+      margin-bottom: 12px;
+    }
+
+    h3.sec-title {
+      font-size: 0.96rem;
+      color: var(--accent);
+      margin: 20px 0 10px;
+    }
+    details.qa {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+    }
+    details.qa summary {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    details.qa p {
+      margin: 8px 0 0;
+      font-size: 0.9rem;
+      color: #334155;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 8px;
+    }
+
+    .doc-sheet {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 18px;
+      line-height: 1.6;
+    }
+    .doc-sheet h1 {
+      margin: 0 0 4px;
+      font-size: 1.18rem;
+      color: #0f172a;
+    }
+    .doc-sheet .meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-sheet h2 {
+      font-size: 0.98rem;
+      color: var(--accent);
+      margin: 16px 0 6px;
+    }
+    .doc-sheet ul, .doc-sheet ol {
+      margin: 0 0 10px;
+      padding-left: 20px;
+      font-size: 0.9rem;
+      color: var(--subtext);
+    }
+    .doc-sheet li { margin-bottom: 6px; }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin: 8px 0 12px;
+    }
+    .doc-table th, .doc-table td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .doc-table th { background: #f8fafc; font-weight: 700; color: #0f172a; }
+    .q-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+    .q-box ol { margin: 6px 0 0; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tabs">
+    <button class="tab-btn active" id="btnCue" onclick="switchTab('cue')">📱 现场演示</button>
+    <button class="tab-btn" id="btnArch" onclick="switchTab('arch')">🧱 架构与功能</button>
+    <button class="tab-btn" id="btnDoc" onclick="switchTab('doc')">📄 给导师看</button>
+  </div>
+  <div class="subbar" id="cueTools">
+    <span id="stepCount">已完成 0 / 6 步</span>
+    <div>
+      <button class="pill-btn" id="langBtn" onclick="toggleZh()">隐藏中文</button>
+      <button class="pill-btn" onclick="resetChecks()">重置勾选</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- TAB 1: LIVE DEMO + ARCHITECTURE WALKTHROUGH -->
+  <div id="panelCue" class="panel active">
+    <div class="prep-box">
+      <strong>进门前 30 秒电脑起好 Demo：</strong><br>
+      1. <code>cd "D:/learning/NCI/Final Project/app"</code><br>
+      2. <code>python seed_demo.py</code>（重置干净演示库）<br>
+      3. <code>uvicorn main:app --reload</code> → 浏览器开 <code>http://127.0.0.1:8000</code>
+    </div>
+
+    <div class="pipe-box">
+      <strong>整条打通链路（边点网页、边讲清这 6 个文件怎么串起来）：</strong>
+      <div class="pipe-flow">
+        <span class="pipe-node">index.html</span> →
+        <span class="pipe-node">main.py (FastAPI)</span> →
+        <span class="pipe-node">resolver.py</span> +
+        <span class="pipe-node">load.py</span> →
+        <span class="pipe-node">nutrition.py</span> →
+        <span class="pipe-node">deviation.py</span> →
+        <span class="pipe-node">SQLite (7 tables)</span>
+      </div>
+    </div>
+
+    <div class="step" data-id="s1">
+      <div class="step-head">
+        <span class="step-num">STEP 1 · 展示主页 &amp; 回应「不止一个模型」的架构分层（~25 秒）</span>
+        <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
+      </div>
+      <div class="action">🖥️ 电脑动作：停在 http://127.0.0.1:8000 主页，手指顶部卡片与 28 天曲线</div>
+      <div class="screen">👀 屏幕效果：完整 28 天三线趋势图（蓝=实际摄入 / 绿=动态目标 / 灰虚线=固定目标）+ 当日负荷与偏差卡片</div>
+      <p class="en">Hi Adriana, following your earlier feedback that my first proposal focused mostly on one calculation model, I expanded it into a full layered web application and built this working end-to-end prototype. Underneath is a 7-table SQLite schema, four decoupled Python modules, and a FastAPI server exposing three REST JSON endpoints to this Chart.js dashboard.</p>
+      <p class="zh">嗨 Adriana，按你上次说初版提案里主要只有一个计算模型的建议，我把它扩展成了完整的分层 Web 应用并跑通了端到端原型。底层是 7 表 SQLite，中间是 4 个解耦的 Python 模块，上层 FastAPI 提供 3 个 REST JSON 接口给这个 Chart.js 看板实时拉取。</p>
+    </div>
+
+    <div class="step" data-id="s2">
+      <div class="step-head">
+        <span class="step-num">STEP 2 · 现场点 3 个日期按钮（演示整条读取链路）（~30 秒）</span>
+        <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
+      </div>
+      <div class="action">🖥️ 电脑动作：依次点击 Normal (Nov 14) → Heavy / False Green (Nov 21) → Deload (Nov 28)</div>
+      <div class="screen">👀 屏幕效果：点 Nov 21 负荷比跳到 1.67x、顶部弹出黄色「False-green」警告条、曲线标红点；点 Nov 28 切到 0.44x Deload</div>
+      <p class="en">Each button calls GET /api/summary for that date. The backend runs 7-day and 28-day SQLite window queries in load.py, computes both a fixed baseline target and a dynamic target in nutrition.py, and compares them against daily intake in deviation.py. On November 21st, the pipeline automatically flags a mismatch where the fixed target shows green while the dynamic target catches a shortfall.</p>
+      <p class="zh">每次点按钮都调用 GET /api/summary。后端在 load.py 跑 7 天和 28 天 SQLite 窗口，在 nutrition.py 同时算固定和动态目标，再进 deviation.py 比对摄入。切到 11 月 21 号时，流水线自动揪出固定目标绿灯但动态目标缺口，并弹出黄色提醒条。</p>
+    </div>
+
+    <div class="step" data-id="s3">
+      <div class="step-head">
+        <span class="step-num">STEP 3 · 现场敲饮食 1：验证自由文本解析闭环（~25 秒）</span>
+        <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
+      </div>
+      <div class="action">🖥️ 电脑动作：左侧输入框敲 <code>200g chicken breast</code> → 点 Add Food</div>
+      <div class="screen">👀 屏幕效果：下方显示解析成功 + 88% (alias)，表格新增一行，顶部卡片与曲线无刷新重算</div>
+      <div class="sub-demo">
+        <div class="tag">POST /api/food → Pydantic → resolver.py → SQLite → 刷新 /api/summary</div>
+        <p class="en">Now let me test a live write path. Typing "200g chicken breast" posts JSON to /api/food. Pydantic validates the input, resolver.py extracts the weight via regex, normalises the text, resolves it across foods and food_aliases, attaches an explicit confidence score, stores it in food_log, and the page refreshes the summary automatically.</p>
+        <p class="zh">测实时写入：提交 200g chicken breast 发 POST 到 /api/food，Pydantic 校验后进 resolver.py 正则提重量、清洗查别名表、打上置信度写进 food_log，页面立刻无刷新重算汇总。</p>
+      </div>
+    </div>
+
+    <div class="step" data-id="s4">
+      <div class="step-head">
+        <span class="step-num">STEP 4 · 现场敲饮食 2：验证异常输入安全降级（~20 秒）</span>
+        <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
+      </div>
+      <div class="action">🖥️ 电脑动作：左侧输入框敲 <code>bubble tea</code> → 点 Add Food</div>
+      <div class="screen">👀 屏幕效果：显示红色 unresolved 徽章、0% 置信度、营养值显示 "-"（绝不造假成 0）</div>
+      <div class="sub-demo">
+        <div class="tag">诚实降级：NULL + unresolved + LEFT JOIN 可见 + 前端防 XSS 转义</div>
+        <p class="en">If I enter something not in the database, like "bubble tea", the resolver does not guess or write fake zeros. It stores NULL macros with method "unresolved" and 0% confidence, and a LEFT JOIN keeps it visible in the table. All rendered user text is also escaped in JavaScript to prevent XSS.</p>
+        <p class="zh">输入库里没有的词（如 bubble tea），不会乱猜或填假 0，而是存 NULL、标 unresolved 和 0% 置信度，并用 LEFT JOIN 让它在日志表里可见；同时前端做了转义防 XSS。</p>
+      </div>
+    </div>
+
+    <div class="step" data-id="s5">
+      <div class="step-head">
+        <span class="step-num">STEP 5 · 现场敲训练：验证负荷重算与安全校验（~25 秒）</span>
+        <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
+      </div>
+      <div class="action">🖥️ 电脑动作：右侧输 Minutes = <code>60</code>、RPE = <code>8</code> → 点 Add Session</div>
+      <div class="screen">👀 屏幕效果：提示 session-RPE = 480.0，右侧训练表新增一行，7d acute 负荷与目标立刻重算</div>
+      <div class="sub-demo">
+        <div class="tag">POST /api/exercise → Pydantic 边界校验 → load.py 白名单 + 日期校验</div>
+        <p class="en">Adding a session hits POST /api/exercise, where Pydantic enforces valid duration and RPE bounds. In load.py, ISO dates are validated with date.fromisoformat and the SQL query uses a strict metric whitelist to prevent SQL injection and avoid mixing units. Saving immediately recalculates the targets and trend chart.</p>
+        <p class="zh">提交训练走 POST /api/exercise，Pydantic 拦住越界时长和 RPE；load.py 用 date.fromisoformat 校验日期并用白名单隔离 SQL 表达式防注入，落库后目标和曲线立刻重算。</p>
+      </div>
+    </div>
+
+    <div class="step" data-id="s6">
+      <div class="step-head">
+        <span class="step-num">STEP 6 · 收尾：展示完整 Feature 蓝图 + 确认 3 件事（~40 秒）</span>
+        <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
+      </div>
+      <div class="action">🖥️ 动作：切到顶部「📄 给导师看」Tab，把屏幕转向 Adriana</div>
+      <p class="en">Keeping this mid-point prototype on SQLite and a lightweight UI proved the full pipeline safely ahead of December 11th. Because FastAPI already exposes REST JSON endpoints and every table includes user_id, in Semester 2 I will expand this into a multi-feature application with PostgreSQL, React, password-hashed auth, a 40k–60k food dataset, exercise catalogue, meal attribution, and CSV import/export. Could we quickly confirm these three points?</p>
+      <p class="zh">中期先用 SQLite 和轻量页面稳妥跑通全链路；因为已留好 REST JSON 接口且全表带 user_id，第二学期会扩展成含 PostgreSQL、React、鉴权、4–6 万食物库、动作库、餐次归因和 CSV 导入导出的多模块应用。能快速确认这 3 件事吗？</p>
+    </div>
+
+    <h3 class="sec-title">🛟 技术追问救场速查（点开看 1 句英文短答）</h3>
+
+    <details class="qa">
+      <summary>Q: Why SQLite and Jinja2 now instead of PostgreSQL and React from day one?</summary>
+      <p>Starting with SQLite and a single-page template removed deployment and build-chain risk before Dec 11th. Because FastAPI already separates data via REST JSON APIs and all tables include user_id, migrating to PostgreSQL and React in Semester 2 requires no rewrite of the domain core.</p>
+    </details>
+
+    <details class="qa">
+      <summary>Q: How are the Python modules decoupled and tested?</summary>
+      <p>The domain logic lives in four standalone modules (resolver, load, nutrition, deviation) with no FastAPI dependency, each verified by its own test script using a minimal fixed seed (seed.sql), separate from the 6-week demo generator (seed_demo.py). Next semester I will move these into pytest and GitHub Actions CI.</p>
+    </details>
+
+    <details class="qa">
+      <summary>Q: What bugs or edge cases did you catch while building this?</summary>
+      <p>Three concrete ones: SQLite foreign keys are per-connection so every connection runs PRAGMA foreign_keys = ON; SQLite BETWEEN is inclusive so a 7-day window uses -6 days rather than -7; and invalid date strings silently returned NULL in SQLite, which I fixed with date.fromisoformat validation.</p>
+    </details>
+
+    <details class="qa">
+      <summary>Q: How will the food resolver scale from 18 demo foods to 40k–60k records?</summary>
+      <p>Currently _lookup runs indexed exact and alias queries. Once I ingest USDA Foundation/SR Legacy and a curated IE/UK Open Food Facts subset into PostgreSQL, I will add a third stage with full-text search (tsvector) and trigram ranking (pg_trgm), plus a low-confidence top-3 user confirmation flow that writes back to food_aliases.</p>
+    </details>
+
+    <details class="qa">
+      <summary>Q: Why rule-based parsing instead of an LLM, and why no user study?</summary>
+      <p>Rule-based resolution is deterministic, testable, and gives explicit per-record confidence—unlike LLM trackers I surveyed. Keeping evaluation offline on public datasets (USDA, Open Food Facts, NHANES) avoids human-participant Ethics approval while letting me run six reproducible quantitative experiments.</p>
+    </details>
+  </div>
+
+  <!-- TAB 2: ARCHITECTURE, WIRING, FEATURES & MID-POINT DELIVERABLES -->
+  <div id="panelArch" class="panel">
+
+    <div class="note-amber">
+      <strong>💡 回应导师上次的核心意见：</strong>老师当时说你初版 Proposal 里「只有一个 feature（就是营养计算模型）」。下面这张总览把系统拆成了<strong>清晰的三层架构 + 中期已落地的 7 项功能 + 下学期扩展的 8 项应用功能</strong>，彻底摆脱「只有一个模型」的印象。
+    </div>
+
+    <div class="card">
+      <h2>1. 现在系统是什么结构？（经典三层解耦）</h2>
+      <div class="layer-box">
+        <strong>① 展示与接口层（Web / Delivery Layer）</strong>
+        <code>templates/index.html</code>（单页看板 + Chart.js 图表 + XSS 转义）<br>
+        <code>main.py</code>（FastAPI 路由 + Pydantic 校验，只做拼装不写核心算法）
+      </div>
+      <div class="layer-box">
+        <strong>② 领域核心层（Domain Core — 4 个独立 Python 模块，零 Web 依赖）</strong>
+        <code>resolver.py</code>（自由文本饮食 → 营养值 + 置信度）<br>
+        <code>load.py</code>（session-RPE / TRIMP + 7 天/28 天窗口与 ACWR 比值）<br>
+        <code>nutrition.py</code>（BMR / TDEE + 三档动态营养目标）<br>
+        <code>deviation.py</code>（当日摄入汇总 + 差值/百分比/状态 + 假绿灯判定）
+      </div>
+      <div class="layer-box">
+        <strong>③ 数据持久层（Persistence Layer）</strong>
+        <code>data/schema.sql</code> → <code>data/fyp.db</code>（SQLite 7 表 + 3 索引，每连必开外键）<br>
+        <code>data/seed.sql</code>（单测最小数据）与 <code>seed_demo.py</code>（6 周演示数据）分离
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. 它们是怎么串起来的？（三条真实调用链）</h2>
+      <ol>
+        <li><strong>读链路（打开页面 / 切日期）</strong>：<br>
+          <code>index.html</code> 发 <code>GET /api/summary</code> → <code>main.py</code> 查 <code>profiles</code> 算 <code>bmr()</code> → 对 28 天每天依次调 <code>load.py</code>（负荷比）→ <code>nutrition.py</code>（固定 + 动态两套目标）→ <code>deviation.py</code>（查 <code>food_log</code> 算偏差与 <code>false_green</code>）→ 打包 JSON 返回 → 前端更新 4 张卡片、2 张表、Chart.js 三线图。</li>
+        <li><strong>写链路 A（录入饮食）</strong>：<br>
+          <code>index.html</code> 发 <code>POST /api/food</code> → Pydantic 校验 → <code>resolver.log_food()</code>（正则提重量 → 清洗 → 查 <code>foods</code> 精确表 → 查 <code>food_aliases</code> 别名表 → 按百克缩放 → 打置信度，查不到存 <code>NULL + unresolved</code>）→ 写入 <code>food_log</code> → 前端自动重跑读链路刷新。</li>
+        <li><strong>写链路 B（录入训练）</strong>：<br>
+          <code>index.html</code> 发 <code>POST /api/exercise</code> → Pydantic 校验时长和 RPE → 写入 <code>exercise_log</code> → 前端自动重跑读链路，7 天/28 天负荷、动态目标和曲线立刻重算。</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>3. 完整 Feature List（从「1 个模型」→ 多功能完整应用）</h2>
+      <p style="font-size:0.85rem;color:#64748b;margin:0 0 8px;"><span class="badge-done">已落地</span> <strong>中期前已完成（7 项，明天即可现场展示）：</strong></p>
+      <ul>
+        <li><strong>7 表关系型数据模型</strong>（用户归属 <code>user_id</code>、档案、食物库、别名表、饮食日志、动作库、训练日志）</li>
+        <li><strong>自由文本食物解析器</strong>（显式克数 + 16 种份量词 + 精确/别名两级查库 + 置信度 + <code>unresolved</code> 诚实降级）</li>
+        <li><strong>跨运动训练负荷引擎</strong>（session-RPE 与 TRIMP 白名单切换 + 7/28 天窗口 + ISO 日期校验）</li>
+        <li><strong>三档负荷动态需求模型</strong>（BMR/TDEE + ACWR 三档调蛋白/碳水/能量，减量周保蛋白）</li>
+        <li><strong>逐营养素偏差与「假绿灯」检出</strong>（同时对比动态目标与传统固定目标）</li>
+        <li><strong>REST JSON API + 28 天交互趋势看板</strong>（Chart.js 三线图 + 假绿灯红点 + 客户端 XSS 防护）</li>
+        <li><strong>独立单测 + 6 周演示数据集</strong>（<code>seed.sql</code> 与 <code>seed_demo.py</code> 分离）</li>
+      </ul>
+      <p style="font-size:0.85rem;color:#64748b;margin:14px 0 8px;"><span class="badge-next">下学期扩展</span> <strong>第二学期（2027-01 至 05）补齐为完整求职级全栈应用（8 项）：</strong></p>
+      <ul>
+        <li><strong>PostgreSQL 迁移 + 云端公网部署</strong>（简历可直接点开的线上网址）</li>
+        <li><strong>React + Vite 前后端分离升级</strong>（直接复用现有 REST JSON 接口）</li>
+        <li><strong>4–6 万条精选真实食物库 + 3 级全文检索</strong>（USDA + IE/UK OFF + 低置信度 Top-3 候选确认回写别名）</li>
+        <li><strong>800 条力量动作库搜索选择器</strong>（复用 <code>exercises</code> 表按肌群/器械筛选）</li>
+        <li><strong>负荷与需求深化</strong>（Rolling vs EWMA 双 ACWR 对比 + 数据驱动 <code>goal/session_type</code> 规则表）</li>
+        <li><strong>餐次归因（at dinner）+ 规则化补齐建议</strong>（新增 <code>food_log.meal_type</code>）</li>
+        <li><strong>个人档案实时调参页 + 28 天 CSV 批量导入 / 报告导出</strong></li>
+        <li><strong>自建安全鉴权 + 一键 28 天 Demo 账号 + pytest / GitHub Actions CI + 6 组定量实验</strong></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>4. 中期（12 月 11 日 23:59）到底交什么 &amp; 演什么？</h2>
+      <ul>
+        <li><strong>打包规范</strong>：唯一 zip 包 <code>25225316.zip</code>，内装 3 个文件：
+          <ol>
+            <li><code>.docx</code>：部分完成版技术报告（删干净黄字、更新目录）+ <strong>修订版 Proposal 放进同一份 Word 的 Appendix（计 10% 分）</strong>；</li>
+            <li><code>.pptx</code>：严格 <strong>5 页</strong>（Overview / Research / Planning &amp; Progress / <strong>Challenges 禁提 time management</strong> / Technical Progress + Demo）；</li>
+            <li><code>.txt</code>：放 <strong>2 个可访问链接</strong>（代码仓库 + OneDrive Process Portfolio 文件夹）。</li>
+          </ol>
+        </li>
+        <li><strong>12-14/15 现场演示（总 5 分钟，Demo 占 ~2 分钟）</strong>：展示 28 天三线图一键切三阶段（重点假绿灯）+ 现场录 <code>200g chicken breast</code>（解析命中）+ <code>bubble tea</code>（unresolved 诚实拒答）+ <code>60 min / RPE 8</code>（实时重算目标）。</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- TAB 3: CLEAN ENGLISH DOC FOR ADRIANA -->
+  <div id="panelDoc" class="panel">
+    <div class="doc-sheet">
+      <h1>FYP Architecture, Feature List &amp; Proposal Revision Outline</h1>
+      <div class="meta">
+        <strong>Project:</strong> Training-Load-Driven Nutrient Requirements and Intake Deviation<br>
+        <strong>Student:</strong> Sijia Chen · BSc (Hons) in Computing (Software Development)
+      </div>
+
+      <h2>1. How the Prototype Is Wired (3-Layer Architecture)</h2>
+      <ul>
+        <li><strong>Delivery / API layer:</strong> FastAPI (<code>main.py</code>) with Pydantic validation and REST JSON endpoints (<code>/api/summary</code>, <code>/api/food</code>, <code>/api/exercise</code>) consumed by a Chart.js single-page dashboard (with XSS escaping).</li>
+        <li><strong>Decoupled domain core:</strong> Four standalone Python modules—<code>resolver.py</code>, <code>load.py</code>, <code>nutrition.py</code>, and <code>deviation.py</code>—tested independently via <code>seed.sql</code>, separate from the 6-week demo dataset (<code>seed_demo.py</code>).</li>
+        <li><strong>Persistence layer:</strong> 7-table SQLite schema (<code>schema.sql</code>) with per-connection foreign keys (<code>PRAGMA foreign_keys = ON</code>) and composite indexes on <code>(user_id, timestamp)</code>.</li>
+      </ul>
+
+      <h2>2. Expanded Application Feature List (Beyond a Single Model)</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Area</th><th>Built Now (Mid-Point Prototype)</th><th>Planned (Semester 2 Expansion)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Food &amp; Parsing</strong></td>
+            <td>Free-text parser (explicit g/kg + 16 portion units), exact/alias lookup, confidence score, honest <code>unresolved</code> fallback</td>
+            <td>40k–60k curated USDA + IE/UK Open Food Facts DB, PostgreSQL FTS + trigram ranking, low-confidence Top-3 confirmation saving back to aliases</td>
+          </tr>
+          <tr>
+            <td><strong>Training &amp; Load</strong></td>
+            <td>Cross-sport session-RPE &amp; TRIMP (whitelisted SQL metrics), 7d/28d windows &amp; ACWR, ISO date validation</td>
+            <td>800-exercise searchable strength catalogue (<code>free-exercise-db</code>), Rolling vs EWMA dual ACWR comparison</td>
+          </tr>
+          <tr>
+            <td><strong>Targets &amp; Deviation</strong></td>
+            <td>BMR/TDEE + 3-tier dynamic targets, per-nutrient gap &amp; status, automatic "false-green" detection</td>
+            <td>Data-driven rule table (<code>goal_type</code> + <code>session_type</code>), meal attribution (<code>meal_type</code>), rule-based adjustment suggestions</td>
+          </tr>
+          <tr>
+            <td><strong>App, Auth &amp; Ops</strong></td>
+            <td>FastAPI REST JSON API, 28-day Chart.js 3-line trend dashboard, XSS escaping, unit test scripts</td>
+            <td>PostgreSQL + cloud deployment, React + Vite UI, password-hashed auth &amp; <code>user_id</code> isolation, profile editor, CSV import/export, one-click Demo mode, <code>pytest</code> + GitHub Actions CI</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>3. Planned Proposal Appendix Revisions (10%, Due 11 Dec)</h2>
+      <ul>
+        <li><strong>Section 1.0:</strong> Expand to 5 specific objectives covering the full multi-feature web application (food resolution, cross-sport load + exercise library, dynamic rule table, deviation + meal attribution, secure web app &amp; offline evaluation).</li>
+        <li><strong>Section 4.0 &amp; 5.0:</strong> Document the two-phase architecture (SQLite + lightweight UI for mid-point → PostgreSQL + React + auth in Semester 2).</li>
+        <li><strong>Section 8.0:</strong> Add a 6th evaluation experiment for non-strength loads (Rolling vs EWMA) plus before/after resolver refinement metrics.</li>
+        <li><strong>Cleanup:</strong> Standardise terminology to <em>resolve/resolution</em>, update Section 7.0 schedule, and remove unused references (McCubbin 2025).</li>
+      </ul>
+
+      <div class="q-box">
+        <strong>3 Quick Questions for Today</strong>
+        <ol>
+          <li>Are you happy with the expanded feature list, revised 5 objectives, 6th experiment, and two-phase architecture for the 11 Dec Proposal appendix?</li>
+          <li>For the partial Technical Report due on 11 Dec, which sections should I prioritise most?</li>
+          <li>Could you confirm you received my final Ethics Declaration (25 Nov) and that no further Ethics action is needed?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(tab) {
+    ["cue", "arch", "doc"].forEach(name => {
+      const cap = name.charAt(0).toUpperCase() + name.slice(1);
+      document.getElementById("panel" + cap).classList.toggle("active", name === tab);
+      document.getElementById("btn" + cap).classList.toggle("active", name === tab);
+    });
+    document.getElementById("cueTools").style.display = tab === "cue" ? "flex" : "none";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function toggleZh() {
+    const enOnly = document.body.classList.toggle("en-only");
+    document.getElementById("langBtn").textContent = enOnly ? "显示中文" : "隐藏中文";
+  }
+
+  function updateCount() {
+    const boxes = document.querySelectorAll('.step input[type="checkbox"]');
+    let done = 0;
+    boxes.forEach(b => { if (b.checked) done++; });
+    document.getElementById("stepCount").textContent = `已完成 ${done} / ${boxes.length} 步`;
+  }
+
+  function markStep(cb) {
+    const card = cb.closest(".step");
+    card.classList.toggle("done", cb.checked);
+    localStorage.setItem("cue4_" + card.dataset.id, cb.checked ? "1" : "0");
+    updateCount();
+  }
+
+  function resetChecks() {
+    document.querySelectorAll(".step").forEach(card => {
+      card.classList.remove("done");
+      card.querySelector('input[type="checkbox"]').checked = false;
+      localStorage.removeItem("cue4_" + card.dataset.id);
+    });
+    updateCount();
+  }
+
+  document.querySelectorAll(".step").forEach(card => {
+    if (localStorage.getItem("cue4_" + card.dataset.id) === "1") {
+      card.classList.add("done");
+      card.querySelector('input[type="checkbox"]').checked = true;
+    }
+  });
+  updateCount();
+</script>
+</body>
+</html>
