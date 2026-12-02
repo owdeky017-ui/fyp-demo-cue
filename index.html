@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Meeting Demo Cue — Prototype Walkthrough</title>
+  <title>FYP Prototype Live Demo — Walkthrough v2</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -14,9 +14,10 @@
       --border: #e2e8f0;
       --accent: #1d4ed8;
       --accent-soft: #eff6ff;
-      --action-bg: #f1f5f9;
-      --warn-bg: #fffbeb;
-      --warn-border: #f59e0b;
+      --action-bg: #eef2ff;
+      --screen-bg: #f0fdf4;
+      --screen-border: #86efac;
+      --screen-text: #166534;
       --green: #15803d;
     }
     * { box-sizing: border-box; }
@@ -32,7 +33,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px;
@@ -135,8 +136,8 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 15px 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
       transition: opacity 0.2s;
     }
     .step.done { opacity: 0.45; }
@@ -145,10 +146,10 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
     .step-num {
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--accent);
     }
@@ -161,14 +162,24 @@
       cursor: pointer;
     }
     .check-label input { width: 18px; height: 18px; accent-color: var(--green); }
+
     .action {
       background: var(--action-bg);
       border-left: 3px solid var(--accent);
       color: #1e293b;
-      padding: 7px 10px;
+      padding: 8px 11px;
       border-radius: 6px;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .screen {
+      background: var(--screen-bg);
+      border: 1px solid var(--screen-border);
+      color: var(--screen-text);
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-size: 0.84rem;
       margin-bottom: 10px;
     }
     .en {
@@ -187,14 +198,14 @@
     }
     body.en-only .zh { display: none; }
 
-    .mini-input {
+    .sub-demo {
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       margin-top: 10px;
     }
-    .mini-input .tag {
+    .sub-demo .tag {
       display: inline-block;
       font-size: 0.78rem;
       font-weight: 700;
@@ -277,7 +288,7 @@
 
 <div class="topbar">
   <div class="tabs">
-    <button class="tab-btn active" id="btnCue" onclick="switchTab('cue')">📱 我的提词卡</button>
+    <button class="tab-btn active" id="btnCue" onclick="switchTab('cue')">📱 现场演示 + 提词卡</button>
     <button class="tab-btn" id="btnDoc" onclick="switchTab('doc')">📄 给导师看（纯英文）</button>
   </div>
   <div class="subbar" id="cueTools">
@@ -291,17 +302,17 @@
 
 <div class="wrap">
 
-  <!-- TAB 1: CUE CARDS (SOFTWARE ENGINEERING & PIPELINE FOCUS) -->
+  <!-- TAB 1: LIVE DEMO + ARCHITECTURE WALKTHROUGH -->
   <div id="panelCue" class="panel active">
     <div class="prep-box">
-      <strong>进门前 30 秒电脑准备：</strong><br>
+      <strong>进门前 30 秒在电脑起好 Demo：</strong><br>
       1. <code>cd "D:/learning/NCI/Final Project/app"</code><br>
-      2. <code>python seed_demo.py</code>（灌入干净演示库）<br>
-      3. <code>uvicorn main:app --reload</code> → 浏览器打开 <code>http://127.0.0.1:8000</code>
+      2. <code>python seed_demo.py</code>（重置干净演示库）<br>
+      3. <code>uvicorn main:app --reload</code> → 浏览器开 <code>http://127.0.0.1:8000</code>
     </div>
 
     <div class="pipe-box">
-      <strong>整条端到端打通链路（讲清楚这 6 个文件怎么串起来就赢了）：</strong>
+      <strong>整条打通链路（边点网页、边讲清这 6 个文件怎么串起来）：</strong>
       <div class="pipe-flow">
         <span class="pipe-node">index.html</span> →
         <span class="pipe-node">main.py (FastAPI)</span> →
@@ -315,98 +326,103 @@
 
     <div class="step" data-id="s1">
       <div class="step-head">
-        <span class="step-num">STEP 1 · 架构总览：原型怎么分层打通（~30 秒）</span>
+        <span class="step-num">STEP 1 · 展示主页 &amp; 讲架构分层（~25 秒）</span>
         <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
       </div>
-      <div class="action">👆 动作：打开主页，先讲清楚前后端与模块怎么连在一起</div>
-      <p class="en">Hi Adriana, today I want to walk you through how my working prototype is wired end to end. At the bottom I have a 7-table SQLite schema, then four isolated Python domain modules—food resolution, training load, dynamic targets, and intake deviation. On top of that, FastAPI exposes three REST JSON endpoints, and this single-page frontend fetches JSON and renders the trend chart via Chart.js.</p>
-      <p class="zh">嗨 Adriana，今天我想重点给你讲我的原型端到端是怎么打通的。底层是 7 张表的 SQLite 数据库，中间是 4 个解耦的 Python 核心模块——食物解析、训练负荷、动态目标和摄入偏差；上层用 FastAPI 暴露 3 个 REST JSON 接口，前端单页通过 fetch 调 JSON 并用 Chart.js 渲染曲线。</p>
+      <div class="action">🖥️ 电脑动作：停在 http://127.0.0.1:8000 主页，手指顶部卡片与 28 天曲线</div>
+      <div class="screen">👀 屏幕效果：完整 28 天三线趋势图（蓝=实际摄入 / 绿=动态目标 / 灰虚线=固定目标）+ 当日负荷与偏差卡片</div>
+      <p class="en">Hi Adriana, I want to demo my working prototype and show how the pipeline is wired end to end. Underneath is a 7-table SQLite database, four decoupled Python domain modules, and a FastAPI server exposing three REST JSON endpoints that this single-page Chart.js dashboard consumes.</p>
+      <p class="zh">嗨 Adriana，今天我现场演示一下已经跑通的原型，并讲清整条链路怎么串起来。底层是 7 张表的 SQLite，中间是 4 个解耦的 Python 核心模块，上层 FastAPI 提供 3 个 REST JSON 接口，给这个 Chart.js 单页实时拉取数据。</p>
     </div>
 
     <div class="step" data-id="s2">
       <div class="step-head">
-        <span class="step-num">STEP 2 · 数据驱动重算：切日期验证整条后端流水线（~30 秒）</span>
+        <span class="step-num">STEP 2 · 现场点 3 个日期按钮（演示整条读取链路）（~30 秒）</span>
         <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
       </div>
-      <div class="action">👆 动作：依次点 Normal (Nov 14) → Heavy (Nov 21) → Deload (Nov 28)</div>
-      <p class="en">When I switch dates, the frontend calls GET /api/summary. For each day in the 28-day window, the backend queries SQLite for the 7-day and 28-day load sums, computes the load ratio, runs both a fixed baseline target and a dynamic target through nutrition.py, and then compares them against daily intake in deviation.py. On November 21st, that pipeline automatically triggers the warning banner because the fixed target says on target while the dynamic target flags a shortfall.</p>
-      <p class="zh">每次切换日期，前端调用 GET /api/summary。后端对 28 天窗口里的每一天查 SQLite 算出 7 天和 28 天负荷比，分别跑固定目标和动态目标，再进 deviation.py 比对当日摄入。切到 11 月 21 号时，流水线会自动触发黄色提醒条，因为固定目标显示达标但动态目标检出了缺口。</p>
+      <div class="action">🖥️ 电脑动作：依次点击 Normal (Nov 14) → Heavy / False Green (Nov 21) → Deload (Nov 28)</div>
+      <div class="screen">👀 屏幕效果：点 Nov 21 时负荷比跳到 1.67x、顶部弹出黄色「False-green」警告条、曲线标红点；点 Nov 28 切到 0.44x Deload</div>
+      <p class="en">Each button triggers GET /api/summary for that date. The backend runs SQLite 7-day and 28-day window queries in load.py, computes both a fixed target and a load-adjusted target in nutrition.py, and checks intake gaps in deviation.py. On November 21st, you can see the pipeline automatically catches a mismatch—the fixed baseline looks green, while the dynamic target flags an under-target alert.</p>
+      <p class="zh">每次点按钮都会调 GET /api/summary。后端在 load.py 跑 7 天和 28 天 SQLite 窗口，在 nutrition.py 同时算固定目标和动态目标，再进 deviation.py 算偏差。切到 11 月 21 号时，系统自动检出「固定目标绿灯但动态目标缺口」并弹出黄色警告条。</p>
     </div>
 
     <div class="step" data-id="s3">
       <div class="step-head">
-        <span class="step-num">STEP 3 · 实时写入链路 A：自由文本解析与置信度（~30 秒）</span>
+        <span class="step-num">STEP 3 · 现场敲饮食 1：验证自由文本解析闭环（~25 秒）</span>
         <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
       </div>
-      <div class="action">👆 动作：左侧输 200g chicken breast → 点 Add Food</div>
-      <div class="mini-input">
-        <div class="tag">POST /api/food → resolver.py → SQLite → GET /api/summary</div>
-        <p class="en">Submitting a food entry sends a JSON POST to /api/food. Pydantic validates the input first, then resolver.py extracts the quantity with regex, normalises the text, looks it up across foods and food_aliases, scales the per-100g values, attaches a confidence score, and writes the snapshot to food_log. The frontend then refreshes the summary without reloading the page.</p>
-        <p class="zh">提交饮食会向 /api/food 发 JSON POST：Pydantic 先校验输入，resolver.py 用正则提重量、清洗文本、依次查 foods 和 food_aliases 表、按百克缩放营养素、打上置信度并落库，前端无刷新重新拉取汇总更新。</p>
+      <div class="action">🖥️ 电脑动作：左侧输入框敲 <code>200g chicken breast</code> → 点 Add Food</div>
+      <div class="screen">👀 屏幕效果：下方立刻显示解析成功 + 88% (alias)，表格新增一行，顶部卡片与曲线无刷新实时重算</div>
+      <div class="sub-demo">
+        <div class="tag">POST /api/food → Pydantic → resolver.py → SQLite → 刷新 /api/summary</div>
+        <p class="en">Now let me test a live write path. Submitting "200g chicken breast" posts JSON to /api/food. Pydantic validates the payload, resolver.py extracts the quantity with regex, normalises the text, resolves it via foods and food_aliases, attaches an explicit confidence score, saves it to food_log, and the page refreshes the summary automatically.</p>
+        <p class="zh">现场测写入链路：提交 200g chicken breast 发 POST 到 /api/food，Pydantic 校验后进 resolver.py 正则提取重量、清洗查别名表、给出置信度并写入 food_log，前端立刻无刷新重算汇总。</p>
       </div>
     </div>
 
     <div class="step" data-id="s4">
       <div class="step-head">
-        <span class="step-num">STEP 4 · 异常与边界处理：查不到食物怎么处理（~20 秒）</span>
+        <span class="step-num">STEP 4 · 现场敲饮食 2：验证异常输入安全降级（~20 秒）</span>
         <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
       </div>
-      <div class="action">👆 动作：左侧输 bubble tea → 点 Add Food</div>
-      <div class="mini-input">
-        <div class="tag">诚实降级：NULL + confidence 0.0（绝不造假 0）</div>
-        <p class="en">To handle unknown inputs safely, if I type "bubble tea", the resolver does not guess or fake zero macros. It stores NULL macros with method "unresolved" and 0% confidence, and displays it via a LEFT JOIN so failed matches stay visible to the user. All rendered text is also escaped on the client to prevent XSS.</p>
-        <p class="zh">为了安全处理未知输入，输入 bubble tea 时解析器不会乱猜或填 0，而是把宏量存成 NULL、标记 unresolved 和 0% 置信度，并通过 LEFT JOIN 在表格里显示出来；同时前端对用户输入做了转义防 XSS。</p>
+      <div class="action">🖥️ 电脑动作：左侧输入框敲 <code>bubble tea</code> → 点 Add Food</div>
+      <div class="screen">👀 屏幕效果：显示红色 unresolved 徽章、0% 置信度、营养值显示 "-"（不造假成 0）</div>
+      <div class="sub-demo">
+        <div class="tag">诚实降级：NULL + unresolved + LEFT JOIN 可见 + 前端防 XSS 转义</div>
+        <p class="en">If I submit something not in the database, like "bubble tea", the resolver does not guess or write fake zeros. It stores NULL macros with method "unresolved" and 0% confidence, and a LEFT JOIN keeps it visible in the log table. All user text is also escaped in JavaScript to prevent XSS.</p>
+        <p class="zh">如果输入库里没有的词（如 bubble tea），系统不会乱猜或写假 0，而是存 NULL、标 unresolved 和 0% 置信度，并用 LEFT JOIN 让它在日志表里可见；同时前端对用户输入做了转义防 XSS。</p>
       </div>
     </div>
 
     <div class="step" data-id="s5">
       <div class="step-head">
-        <span class="step-num">STEP 5 · 实时写入链路 B：训练录入与防注入/校验（~25 秒）</span>
+        <span class="step-num">STEP 5 · 现场敲训练：验证负荷重算与安全校验（~25 秒）</span>
         <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
       </div>
-      <div class="action">👆 动作：右侧输 60 分钟 + RPE 8 → 点 Add Session</div>
-      <div class="mini-input">
-        <div class="tag">POST /api/exercise → load.py (白名单 + ISO日期校验) → 重算目标</div>
-        <p class="en">Logging a workout hits POST /api/exercise, where Pydantic enforces valid duration and RPE bounds. In load.py, the SQL window validates ISO dates with date.fromisoformat and uses a strict whitelist to switch between session-RPE and TRIMP, avoiding SQL injection and unit mixing. Once saved, the dynamic targets and chart recalculate immediately.</p>
-        <p class="zh">提交训练走 POST /api/exercise，Pydantic 先拦住越界时长和 RPE；load.py 里用 date.fromisoformat 校验日期，并用白名单字典隔离 session-RPE 和 TRIMP 两种 SQL 表达式防注入，落库后目标和曲线立刻重算。</p>
+      <div class="action">🖥️ 电脑动作：右侧输 Minutes = <code>60</code>、RPE = <code>8</code> → 点 Add Session</div>
+      <div class="screen">👀 屏幕效果：下方提示 session-RPE = 480.0，右侧训练表新增一行，7d acute 负荷和目标立刻跳变</div>
+      <div class="sub-demo">
+        <div class="tag">POST /api/exercise → Pydantic 边界校验 → load.py 白名单 + 日期校验</div>
+        <p class="en">Adding a session posts to /api/exercise, where Pydantic enforces valid duration and RPE ranges. In load.py, ISO dates are validated with date.fromisoformat and the SQL query uses a strict metric whitelist to prevent SQL injection and avoid mixing incompatible units. Saving immediately recalculates the targets and curve.</p>
+        <p class="zh">提交训练走 POST /api/exercise，Pydantic 校验时长和 RPE 边界；load.py 里用 date.fromisoformat 校验日期，并用严格白名单隔离 SQL 表达式防注入，落库后目标与曲线立刻重算。</p>
       </div>
     </div>
 
     <div class="step" data-id="s6">
       <div class="step-head">
-        <span class="step-num">STEP 6 · 收尾：两阶段演进 + 请导师确认 3 件事（~40 秒）</span>
+        <span class="step-num">STEP 6 · 收尾：两阶段升级 + 当面确认 3 件事（~40 秒）</span>
         <label class="check-label"><input type="checkbox" onchange="markStep(this)" /> 讲完</label>
       </div>
-      <div class="action">👆 动作：切到顶部「📄 给导师看」Tab，给 Adriana 看一页大纲</div>
-      <p class="en">Keeping the prototype on SQLite and a lightweight HTML page let me prove the end-to-end architecture safely before December 11th. Because the backend already exposes clean REST JSON endpoints, in Semester 2 I can swap in PostgreSQL, a React frontend, password-hashed authentication, and a 40k–60k food dataset without rewriting the domain core. Could we quickly check these three questions on my Proposal revision and mid-point report?</p>
-      <p class="zh">中期先用 SQLite 和轻量单页稳妥验证端到端架构；因为后端已经留好了标准 REST JSON 接口，第二学期可以平滑升级 PostgreSQL、React、密码哈希鉴权和 4–6 万真实食物库，而不用重写核心业务层。我们可以快速确认一下这 3 个问题吗？</p>
+      <div class="action">🖥️ 动作：切到顶部「📄 给导师看（纯英文）」Tab，给 Adriana 看一页大纲</div>
+      <p class="en">Keeping this mid-point prototype on SQLite and a lightweight page proved the end-to-end architecture safely ahead of December 11th. Because FastAPI already exposes standard REST JSON endpoints and all tables carry user_id, in Semester 2 I can migrate to PostgreSQL, a React frontend, password-hashed auth, and a 40k–60k food dataset without rewriting the domain core. Could we quickly confirm these three points for my Proposal appendix and mid-point report?</p>
+      <p class="zh">中期先用 SQLite 和轻量单页稳妥跑通架构；因为 FastAPI 已留好标准 REST JSON 接口且全表带 user_id，第二学期可以平滑升到 PostgreSQL、React、密码哈希鉴权和 4–6 万食物库，不用重写核心层。能快速确认这 3 件事吗？</p>
     </div>
 
     <h3 class="sec-title">🛟 技术追问救场速查（点开看 1 句英文短答）</h3>
 
     <details class="qa">
-      <summary>Q: Why SQLite and Jinja2 now instead of starting directly with PostgreSQL and React?</summary>
+      <summary>Q: Why SQLite and Jinja2 now instead of PostgreSQL and React from day one?</summary>
       <p>Starting with SQLite and a single-page template removed deployment and build-chain risk before the Dec 11th mid-point. Because FastAPI already separates data via REST JSON APIs and all tables include user_id, migrating to PostgreSQL and React in Semester 2 requires no rewrite of the domain core.</p>
     </details>
 
     <details class="qa">
       <summary>Q: How are the Python modules decoupled and tested?</summary>
-      <p>The domain logic lives in four standalone modules (resolver, load, nutrition, deviation) with no FastAPI dependency, each verified by its own test script using a fixed minimal seed (seed.sql), separate from the 6-week web demo script (seed_demo.py). In Semester 2 I will move these into pytest and GitHub Actions CI.</p>
+      <p>The domain logic lives in four standalone modules (resolver, load, nutrition, deviation) with no FastAPI dependency, each verified by its own test script using a minimal fixed seed (seed.sql), kept separate from the 6-week demo generator (seed_demo.py). Next semester I will move these into pytest and GitHub Actions CI.</p>
     </details>
 
     <details class="qa">
-      <summary>Q: What bugs or edge cases did you catch while building this?</summary>
-      <p>Three concrete ones: SQLite foreign keys are per-connection so every connection must run PRAGMA foreign_keys = ON; SQLite BETWEEN is inclusive so a 7-day window needs -6 days instead of -7; and invalid date strings silently returned NULL in SQLite, which I fixed with date.fromisoformat validation.</p>
+      <summary>Q: What technical bugs or edge cases did you catch while building this?</summary>
+      <p>Three concrete ones: SQLite foreign keys are per-connection so every connection runs PRAGMA foreign_keys = ON; SQLite BETWEEN is inclusive so a 7-day window uses -6 days rather than -7; and invalid date strings silently returned NULL in SQLite, which I fixed with date.fromisoformat validation.</p>
     </details>
 
     <details class="qa">
       <summary>Q: How will the food resolver scale from 18 demo foods to 40k–60k records?</summary>
-      <p>Currently _lookup uses indexed exact and alias queries. Once I ingest USDA Foundation/SR Legacy and a curated IE/UK Open Food Facts subset into PostgreSQL, I will add a third stage using full-text search (tsvector) and trigram similarity (pg_trgm), plus a low-confidence top-3 confirmation flow that saves user choices back to food_aliases.</p>
+      <p>Currently _lookup runs indexed exact and alias queries. Once I ingest USDA Foundation/SR Legacy and a curated IE/UK Open Food Facts subset into PostgreSQL, I will add a third stage with full-text search (tsvector) and trigram ranking (pg_trgm), plus a low-confidence top-3 user confirmation flow that writes back to food_aliases.</p>
     </details>
 
     <details class="qa">
-      <summary>Q: Why rule-based parsing instead of an LLM, and why no real user trial?</summary>
-      <p>Rule-based resolution is deterministic, traceable, and exposes explicit per-record confidence—unlike LLM trackers I surveyed. And keeping evaluation offline on public datasets (USDA, Open Food Facts, NHANES) avoids human-participant Ethics approval while letting me test six quantitative experiments reproducibly.</p>
+      <summary>Q: Why rule-based parsing instead of an LLM, and why no user study?</summary>
+      <p>Rule-based resolution is deterministic, testable, and gives explicit per-record confidence—unlike LLM trackers I surveyed. Keeping evaluation offline on public datasets (USDA, Open Food Facts, NHANES) avoids human-participant Ethics approval while letting me run six reproducible quantitative experiments.</p>
     </details>
   </div>
 
@@ -481,7 +497,7 @@
   function markStep(cb) {
     const card = cb.closest(".step");
     card.classList.toggle("done", cb.checked);
-    localStorage.setItem("cue2_" + card.dataset.id, cb.checked ? "1" : "0");
+    localStorage.setItem("cue3_" + card.dataset.id, cb.checked ? "1" : "0");
     updateCount();
   }
 
@@ -489,13 +505,13 @@
     document.querySelectorAll(".step").forEach(card => {
       card.classList.remove("done");
       card.querySelector('input[type="checkbox"]').checked = false;
-      localStorage.removeItem("cue2_" + card.dataset.id);
+      localStorage.removeItem("cue3_" + card.dataset.id);
     });
     updateCount();
   }
 
   document.querySelectorAll(".step").forEach(card => {
-    if (localStorage.getItem("cue2_" + card.dataset.id) === "1") {
+    if (localStorage.getItem("cue3_" + card.dataset.id) === "1") {
       card.classList.add("done");
       card.querySelector('input[type="checkbox"]').checked = true;
     }
