@@ -383,13 +383,13 @@
     <div class="pipe-box">
       <strong>整条打通链路（边点网页、边讲清这 6 个文件怎么串起来）：</strong>
       <div class="pipe-flow">
-        <span class="pipe-node">index.html</span> →
+        <span class="pipe-node">templates/index.html</span> →
         <span class="pipe-node">main.py (FastAPI)</span> →
-        <span class="pipe-node">resolver.py</span> +
-        <span class="pipe-node">load.py</span> →
-        <span class="pipe-node">nutrition.py</span> →
-        <span class="pipe-node">deviation.py</span> →
-        <span class="pipe-node">SQLite (7 tables)</span>
+        <span class="pipe-node">domain/resolver.py</span> +
+        <span class="pipe-node">domain/load.py</span> →
+        <span class="pipe-node">domain/nutrition.py</span> →
+        <span class="pipe-node">domain/deviation.py</span> →
+        <span class="pipe-node">data/fyp.db (SQLite)</span>
       </div>
     </div>
 
@@ -495,83 +495,92 @@
     </details>
   </div>
 
-  <!-- TAB 2: ARCHITECTURE, WIRING, FEATURES & MID-POINT DELIVERABLES -->
+  <!-- TAB 2: BILINGUAL ARCHITECTURE, WIRING, FEATURES & MID-POINT DELIVERABLES -->
   <div id="panelArch" class="panel">
 
     <div class="note-amber">
-      <strong>💡 回应导师上次的核心意见：</strong>老师当时说你初版 Proposal 里「只有一个 feature（就是营养计算模型）」。下面这张总览把系统拆成了<strong>清晰的三层架构 + 中期已落地的 7 项功能 + 下学期扩展的 8 项应用功能</strong>，彻底摆脱「只有一个模型」的印象。
+      <strong>Addressing supervisor feedback:</strong> My first proposal read like one calculation model. The overview below breaks the system into a clean 3-layer codebase, 7 working features for the mid-point, and 8 planned features for Semester 2.<br>
+      <span class="zh" style="border:none;padding:0;color:#92400e;">回应导师上次说「初版像只有一个模型」：下面把系统清晰拆成三层代码结构、中期已落地的 7 项功能，以及下学期扩展的 8 项应用功能。</span>
     </div>
 
     <div class="card">
-      <h2>1. 现在系统是什么结构？（经典三层解耦）</h2>
+      <h2>1. Three-Layer System Architecture / 现在系统的三层结构</h2>
       <div class="layer-box">
-        <strong>① 展示与接口层（Web / Delivery Layer）</strong>
-        <code>templates/index.html</code>（单页看板 + Chart.js 图表 + XSS 转义）<br>
-        <code>main.py</code>（FastAPI 路由 + Pydantic 校验，只做拼装不写核心算法）
+        <strong>① Delivery &amp; API Layer（展示与接口层）</strong>
+        <p class="en" style="font-size:0.9rem;"><code>templates/index.html</code> renders the Chart.js dashboard with client-side XSS escaping; <code>main.py</code> handles FastAPI routes, Pydantic validation, and JSON responses with no domain formulas inside.</p>
+        <p class="zh">前端单页 + Chart.js + 防 XSS 转义；<code>main.py</code> 只负责路由、Pydantic 校验和拼装 JSON，不写核心业务算法。</p>
       </div>
       <div class="layer-box">
-        <strong>② 领域核心层（Domain Core — 4 个独立 Python 模块，零 Web 依赖）</strong>
-        <code>resolver.py</code>（自由文本饮食 → 营养值 + 置信度）<br>
-        <code>load.py</code>（session-RPE / TRIMP + 7 天/28 天窗口与 ACWR 比值）<br>
-        <code>nutrition.py</code>（BMR / TDEE + 三档动态营养目标）<br>
-        <code>deviation.py</code>（当日摄入汇总 + 差值/百分比/状态 + 假绿灯判定）
+        <strong>② Decoupled Domain Core — <code>domain/</code>（领域核心层，零 Web 依赖）</strong>
+        <p class="en" style="font-size:0.9rem;">Four standalone Python modules: <code>domain/resolver.py</code> (free-text food parsing &amp; confidence), <code>domain/load.py</code> (session-RPE / TRIMP 7d &amp; 28d windows), <code>domain/nutrition.py</code> (BMR/TDEE &amp; 3-tier dynamic targets), and <code>domain/deviation.py</code> (daily gap, status &amp; false-green check).</p>
+        <p class="zh">4 个独立 Python 模块放进 <code>domain/</code> 文件夹，完全不依赖 FastAPI，方便单独测试和明年复用。</p>
       </div>
       <div class="layer-box">
-        <strong>③ 数据持久层（Persistence Layer）</strong>
-        <code>data/schema.sql</code> → <code>data/fyp.db</code>（SQLite 7 表 + 3 索引，每连必开外键）<br>
-        <code>data/seed.sql</code>（单测最小数据）与 <code>seed_demo.py</code>（6 周演示数据）分离
+        <strong>③ Persistence, Scripts &amp; Tests — <code>data/</code> · <code>scripts/</code> · <code>tests/</code>（数据、脚本与测试层）</strong>
+        <p class="en" style="font-size:0.9rem;"><code>data/schema.sql</code> defines 7 SQLite tables + 3 indexes (with per-connection foreign keys). <code>scripts/init_db.py</code> loads minimal <code>data/seed.sql</code> for <code>tests/</code>, kept separate from <code>scripts/seed_demo.py</code> (6-week demo dataset).</p>
+        <p class="zh">7 张 SQLite 表 + 3 个索引，每次建连强制开外键；单元测试种子 <code>seed.sql</code> 与 6 周演示脚本 <code>seed_demo.py</code> 分开管理。</p>
       </div>
     </div>
 
     <div class="card">
-      <h2>2. 它们是怎么串起来的？（三条真实调用链）</h2>
-      <ol>
-        <li><strong>读链路（打开页面 / 切日期）</strong>：<br>
-          <code>index.html</code> 发 <code>GET /api/summary</code> → <code>main.py</code> 查 <code>profiles</code> 算 <code>bmr()</code> → 对 28 天每天依次调 <code>load.py</code>（负荷比）→ <code>nutrition.py</code>（固定 + 动态两套目标）→ <code>deviation.py</code>（查 <code>food_log</code> 算偏差与 <code>false_green</code>）→ 打包 JSON 返回 → 前端更新 4 张卡片、2 张表、Chart.js 三线图。</li>
-        <li><strong>写链路 A（录入饮食）</strong>：<br>
-          <code>index.html</code> 发 <code>POST /api/food</code> → Pydantic 校验 → <code>resolver.log_food()</code>（正则提重量 → 清洗 → 查 <code>foods</code> 精确表 → 查 <code>food_aliases</code> 别名表 → 按百克缩放 → 打置信度，查不到存 <code>NULL + unresolved</code>）→ 写入 <code>food_log</code> → 前端自动重跑读链路刷新。</li>
-        <li><strong>写链路 B（录入训练）</strong>：<br>
-          <code>index.html</code> 发 <code>POST /api/exercise</code> → Pydantic 校验时长和 RPE → 写入 <code>exercise_log</code> → 前端自动重跑读链路，7 天/28 天负荷、动态目标和曲线立刻重算。</li>
-      </ol>
+      <h2>2. How Everything Connects / 三条端到端调用链</h2>
+      <div class="layer-box">
+        <strong>① Read Flow — Load / Switch Date（读链路）</strong>
+        <p class="en" style="font-size:0.9rem;"><code>index.html</code> calls <code>GET /api/summary</code> → <code>main.py</code> reads <code>profiles</code> and calculates <code>bmr()</code> → for each of the 28 days calls <code>domain/load.py</code> (load ratio) → <code>domain/nutrition.py</code> (both fixed &amp; dynamic targets) → <code>domain/deviation.py</code> (intake gap &amp; <code>false_green</code>) → returns JSON → UI redraws cards, tables, and Chart.js.</p>
+        <p class="zh">打开网页或切日期 → 调 <code>/api/summary</code> → 依次跑负荷、固定/动态双目标、偏差与假绿灯 → 返回 JSON 重绘卡片和曲线。</p>
+      </div>
+      <div class="layer-box">
+        <strong>② Write Flow A — Log Food（写链路 A：饮食）</strong>
+        <p class="en" style="font-size:0.9rem;"><code>index.html</code> sends <code>POST /api/food</code> → Pydantic validates input → <code>resolver.log_food()</code> extracts weight/portion with regex, normalises text, looks up <code>foods</code> then <code>food_aliases</code>, scales macros, attaches confidence (or saves <code>NULL + unresolved</code>) → writes to <code>food_log</code> → UI refreshes via Read Flow.</p>
+        <p class="zh">提交饮食 → Pydantic 校验 → 正则提重量、查精确/别名表、算置信度（查不到存 NULL + unresolved）→ 写库后自动刷新。</p>
+      </div>
+      <div class="layer-box">
+        <strong>③ Write Flow B — Log Training（写链路 B：训练）</strong>
+        <p class="en" style="font-size:0.9rem;"><code>index.html</code> sends <code>POST /api/exercise</code> → Pydantic checks duration and RPE bounds (1–10) → saves to <code>exercise_log</code> → UI refreshes via Read Flow so 7d/28d load, targets, and chart update immediately.</p>
+        <p class="zh">提交训练 → Pydantic 校验时长和 RPE → 写入 <code>exercise_log</code> → 自动重跑读链路，负荷与目标即时刷新。</p>
+      </div>
     </div>
 
     <div class="card">
-      <h2>3. 完整 Feature List（从「1 个模型」→ 多功能完整应用）</h2>
-      <p style="font-size:0.85rem;color:#64748b;margin:0 0 8px;"><span class="badge-done">已落地</span> <strong>中期前已完成（7 项，明天即可现场展示）：</strong></p>
+      <h2>3. Full Feature List / 完整功能清单（不止 1 个模型）</h2>
+      <p style="font-size:0.85rem;color:#64748b;margin:0 0 8px;"><span class="badge-done">Built Now</span> <strong>Completed for Mid-Point (7 Features / 中期已落地 7 项):</strong></p>
       <ul>
-        <li><strong>7 表关系型数据模型</strong>（用户归属 <code>user_id</code>、档案、食物库、别名表、饮食日志、动作库、训练日志）</li>
-        <li><strong>自由文本食物解析器</strong>（显式克数 + 16 种份量词 + 精确/别名两级查库 + 置信度 + <code>unresolved</code> 诚实降级）</li>
-        <li><strong>跨运动训练负荷引擎</strong>（session-RPE 与 TRIMP 白名单切换 + 7/28 天窗口 + ISO 日期校验）</li>
-        <li><strong>三档负荷动态需求模型</strong>（BMR/TDEE + ACWR 三档调蛋白/碳水/能量，减量周保蛋白）</li>
-        <li><strong>逐营养素偏差与「假绿灯」检出</strong>（同时对比动态目标与传统固定目标）</li>
-        <li><strong>REST JSON API + 28 天交互趋势看板</strong>（Chart.js 三线图 + 假绿灯红点 + 客户端 XSS 防护）</li>
-        <li><strong>独立单测 + 6 周演示数据集</strong>（<code>seed.sql</code> 与 <code>seed_demo.py</code> 分离）</li>
+        <li><strong>7-table relational schema</strong> with <code>user_id</code> ownership and composite time-series indexes.<br><span class="zh" style="border:none;padding:0;">7 表关系型数据模型（含用户归属 <code>user_id</code> 与时间复合索引）。</span></li>
+        <li><strong>Deterministic free-text food resolver</strong> (explicit g/kg + 16 portion units, exact/alias lookup, confidence score, honest <code>unresolved</code> fallback).<br><span class="zh" style="border:none;padding:0;">自由文本食物解析器（显式克数 + 16 种份量词 + 精确/别名两级查库 + 置信度 + 诚实降级）。</span></li>
+        <li><strong>Cross-sport training-load engine</strong> (whitelisted session-RPE &amp; TRIMP metrics, 7d/28d windows, ISO date validation).<br><span class="zh" style="border:none;padding:0;">跨运动训练负荷引擎（session-RPE / TRIMP 白名单切换 + 7/28 天窗口 + 日期校验）。</span></li>
+        <li><strong>3-tier load-adjusted nutrient targets</strong> (BMR/TDEE + ACWR bands; protein preserved on deload weeks).<br><span class="zh" style="border:none;padding:0;">三档负荷动态需求模型（减量周刻意保蛋白）。</span></li>
+        <li><strong>Per-nutrient deviation &amp; automatic "false-green" detection</strong> comparing dynamic targets against traditional fixed targets.<br><span class="zh" style="border:none;padding:0;">逐营养素偏差计算与「假绿灯日」自动检出。</span></li>
+        <li><strong>FastAPI REST JSON API + interactive 28-day Chart.js dashboard</strong> with client-side XSS escaping.<br><span class="zh" style="border:none;padding:0;">规范 REST JSON 接口 + 28 天三线对比看板 + 前端 XSS 防护。</span></li>
+        <li><strong>Separated module tests &amp; 6-week demo generator</strong> (<code>tests/</code> + <code>data/seed.sql</code> vs <code>scripts/seed_demo.py</code>).<br><span class="zh" style="border:none;padding:0;">独立单测脚本与 6 周演示数据分离。</span></li>
       </ul>
-      <p style="font-size:0.85rem;color:#64748b;margin:14px 0 8px;"><span class="badge-next">下学期扩展</span> <strong>第二学期（2027-01 至 05）补齐为完整求职级全栈应用（8 项）：</strong></p>
+
+      <p style="font-size:0.85rem;color:#64748b;margin:14px 0 8px;"><span class="badge-next">Semester 2</span> <strong>Planned Expansion (8 Features / 下学期扩展 8 项):</strong></p>
       <ul>
-        <li><strong>PostgreSQL 迁移 + 云端公网部署</strong>（简历可直接点开的线上网址）</li>
-        <li><strong>React + Vite 前后端分离升级</strong>（直接复用现有 REST JSON 接口）</li>
-        <li><strong>4–6 万条精选真实食物库 + 3 级全文检索</strong>（USDA + IE/UK OFF + 低置信度 Top-3 候选确认回写别名）</li>
-        <li><strong>800 条力量动作库搜索选择器</strong>（复用 <code>exercises</code> 表按肌群/器械筛选）</li>
-        <li><strong>负荷与需求深化</strong>（Rolling vs EWMA 双 ACWR 对比 + 数据驱动 <code>goal/session_type</code> 规则表）</li>
-        <li><strong>餐次归因（at dinner）+ 规则化补齐建议</strong>（新增 <code>food_log.meal_type</code>）</li>
-        <li><strong>个人档案实时调参页 + 28 天 CSV 批量导入 / 报告导出</strong></li>
-        <li><strong>自建安全鉴权 + 一键 28 天 Demo 账号 + pytest / GitHub Actions CI + 6 组定量实验</strong></li>
+        <li><strong>PostgreSQL migration &amp; public cloud deployment</strong> (live clickable URL for Showcase &amp; CV).<br><span class="zh" style="border:none;padding:0;">迁 PostgreSQL + 云端公网部署。</span></li>
+        <li><strong>React + Vite frontend</strong> consuming the existing REST JSON API.<br><span class="zh" style="border:none;padding:0;">升级 React + Vite 前后端分离界面。</span></li>
+        <li><strong>40k–60k curated food DB + 3-tier search</strong> (USDA + IE/UK Open Food Facts, PostgreSQL FTS + trigram ranking, low-confidence Top-3 confirmation saving back to <code>food_aliases</code>).<br><span class="zh" style="border:none;padding:0;">4–6 万精选真实食物库 + 全文模糊重排 + 低置信度 Top-3 候选确认回写别名。</span></li>
+        <li><strong>Searchable 800-exercise catalogue</strong> (<code>free-exercise-db</code>) linked to strength logs.<br><span class="zh" style="border:none;padding:0;">800 条力量动作库搜索选择器。</span></li>
+        <li><strong>Rolling vs EWMA dual ACWR comparison</strong> + data-driven rule table (<code>goal_type</code> &amp; <code>session_type</code>).<br><span class="zh" style="border:none;padding:0;">双 ACWR 算法对照 + 接入目标与训练类型的规则表。</span></li>
+        <li><strong>Meal attribution (<code>meal_type</code>) &amp; rule-based food adjustments</strong> (e.g., protein shortfall at dinner).<br><span class="zh" style="border:none;padding:0;">餐次归因（at dinner）+ 规则化补齐建议。</span></li>
+        <li><strong>Live profile editor + 28-day CSV batch import &amp; report export.</strong><br><span class="zh" style="border:none;padding:0;">个人档案实时调参页 + 28 天 CSV 批量导入导出。</span></li>
+        <li><strong>Password-hashed auth + <code>user_id</code> isolation + one-click Demo account + <code>pytest</code>/CI + 6 quantitative experiments.</strong><br><span class="zh" style="border:none;padding:0;">自建安全鉴权 + 一键 28 天演示账号 + 自动化 CI + 6 组定量实验。</span></li>
       </ul>
     </div>
 
     <div class="card">
-      <h2>4. 中期（12 月 11 日 23:59）到底交什么 &amp; 演什么？</h2>
-      <ul>
-        <li><strong>打包规范</strong>：唯一 zip 包 <code>25225316.zip</code>，内装 3 个文件：
-          <ol>
-            <li><code>.docx</code>：部分完成版技术报告（删干净黄字、更新目录）+ <strong>修订版 Proposal 放进同一份 Word 的 Appendix（计 10% 分）</strong>；</li>
-            <li><code>.pptx</code>：严格 <strong>5 页</strong>（Overview / Research / Planning &amp; Progress / <strong>Challenges 禁提 time management</strong> / Technical Progress + Demo）；</li>
-            <li><code>.txt</code>：放 <strong>2 个可访问链接</strong>（代码仓库 + OneDrive Process Portfolio 文件夹）。</li>
-          </ol>
-        </li>
-        <li><strong>12-14/15 现场演示（总 5 分钟，Demo 占 ~2 分钟）</strong>：展示 28 天三线图一键切三阶段（重点假绿灯）+ 现场录 <code>200g chicken breast</code>（解析命中）+ <code>bubble tea</code>（unresolved 诚实拒答）+ <code>60 min / RPE 8</code>（实时重算目标）。</li>
-      </ul>
+      <h2>4. Mid-Point Deliverables &amp; Demo Scope / 中期交什么 &amp; 演什么（12-11 / 12-14~15）</h2>
+      <div class="layer-box">
+        <strong>Submission Archive: <code>25225316.zip</code> (Due 11 Dec, 23:59)</strong>
+        <p class="en" style="font-size:0.9rem;">1) One Word file (<code>.docx</code>): partial Technical Report (yellow instructions removed, TOC updated) + revised Proposal in the Appendix (10%).<br>
+        2) PowerPoint (<code>.pptx</code>): 5 slides max (Overview / Research / Planning &amp; Progress / Technical Challenges — no time management / Technical Progress + Demo).<br>
+        3) Text file (<code>.txt</code>): accessible links to the Git repository and OneDrive Process Portfolio folder.</p>
+        <p class="zh">学号命名 zip 包，内装 3 件：① 报告 + 修订版 Proposal 附录（同在一个 Word，删黄字、更新目录）；② 5 页 PPT（Challenge 禁提 time management）；③ 含代码仓库和 OneDrive Portfolio 双链接的 txt。</p>
+      </div>
+      <div class="layer-box">
+        <strong>Live Demo (2 min inside 5-min presentation, 14–15 Dec)</strong>
+        <p class="en" style="font-size:0.9rem;">Show the 28-day 3-line chart across Normal / Heavy (false-green) / Deload phases → log <code>200g chicken breast</code> (resolved + confidence) → log <code>bubble tea</code> (honest <code>unresolved</code>) → log <code>60 min / RPE 8</code> (live target recalculation).</p>
+        <p class="zh">展示 28 天三线图一键切三阶段（重点假绿灯）→ 录 200g 鸡胸肉（命中+置信度）→ 录 bubble tea（诚实 unresolved）→ 录 60 分钟 RPE 8（负荷与目标即时重算）。</p>
+      </div>
     </div>
 
   </div>
@@ -649,7 +658,7 @@
       document.getElementById("panel" + cap).classList.toggle("active", name === tab);
       document.getElementById("btn" + cap).classList.toggle("active", name === tab);
     });
-    document.getElementById("cueTools").style.display = tab === "cue" ? "flex" : "none";
+    document.getElementById("cueTools").style.display = tab === "doc" ? "none" : "flex";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
